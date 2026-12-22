@@ -52,12 +52,53 @@
     document.querySelectorAll('[data-gallery]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
     document.querySelectorAll('[data-gallery-panel]').forEach(panel => panel.hidden = panel.dataset.galleryPanel !== button.dataset.gallery);
   }));
+  const toolPanel = document.querySelector('[data-tool-id][data-tool-daily-limit]');
+  if (toolPanel) {
+    const toolId = toolPanel.dataset.toolId;
+    const dailyLimit = Number(toolPanel.dataset.toolDailyLimit) || 20;
+    const usageMessage = toolPanel.querySelector('[data-tool-usage]');
+    const japanese = location.pathname.startsWith('/jp/');
+    const today = () => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    };
+    const storageKey = `namahnest-tool-usage:${toolId}`;
+    const readUses = () => {
+      try {
+        const record = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        return record?.date === today() && Number.isInteger(record.uses) ? Math.max(0, record.uses) : 0;
+      } catch { return 0; }
+    };
+    const updateUsage = () => {
+      const uses = readUses();
+      const left = Math.max(0, dailyLimit - uses);
+      usageMessage.textContent = japanese
+        ? `このツールは1日${dailyLimit}回まで無料で利用できます。残り${left}回です。利用回数はこのブラウザーに保存され、毎日リセットされます。`
+        : `Free daily limit: ${dailyLimit} uses. ${left} ${left === 1 ? 'use' : 'uses'} remaining. Usage is stored in this browser and resets daily.`;
+      const blocked = left === 0;
+      toolPanel.querySelectorAll('[data-action], #tool-file').forEach(control => { control.disabled = blocked; });
+      if (blocked) usageMessage.textContent += japanese ? ' 本日の利用上限に達しました。' : ' You have reached today’s limit.';
+      return !blocked;
+    };
+    const recordUse = () => {
+      try {
+        const record = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const uses = record?.date === today() && Number.isInteger(record.uses) ? record.uses : 0;
+        localStorage.setItem(storageKey, JSON.stringify({ date: today(), uses: Math.min(dailyLimit, uses + 1) }));
+      } catch { /* Storage may be disabled; the tool remains available. */ }
+      updateUsage();
+    };
+    updateUsage();
+    document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+      if (!updateUsage()) button.disabled = true;
+    }, { capture: true }));
   document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', async () => {
     const action = button.dataset.action;
     const status = document.querySelector('[data-tool-status]');
     const text = document.getElementById('tool-text');
     const fileInput = document.getElementById('tool-file');
     const download = (blob, name) => { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); };
+    if (toolPanel && !updateUsage()) return;
     try {
       if (action === 'percentage' || action === 'bmi') {
         const inputA = document.getElementById('calc-a'), inputB = document.getElementById('calc-b');
@@ -98,15 +139,19 @@
         download(blob, `${file.name.replace(/\.[^.]+$/, '')}.${mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1]}`);
         status.textContent = `Done. Downloaded ${canvas.width} Ã— ${canvas.height} image.`;
       }
+      if (toolPanel) recordUse();
     } catch (error) { if (status) status.textContent = error instanceof SyntaxError ? 'That JSON is not valid. Check the syntax and try again.' : error.message || 'Could not complete this action.'; }
   }));
   document.getElementById('tool-file')?.addEventListener('change', async event => {
     if (event.target.accept.includes('application/pdf')) {
       const file = event.target.files[0], status = document.querySelector('[data-tool-status]'); if (!file) return;
+      if (toolPanel && !updateUsage()) return;
       try { const bytes = new Uint8Array(await file.arrayBuffer()); const raw = new TextDecoder('latin1').decode(bytes); const count = [...raw.matchAll(/\/Type\s*\/Page\b/g)].length; status.textContent = count ? `Estimated page count: ${count}. PDF file size: ${(file.size / 1024).toFixed(1)} KB.` : `Could not detect page objects in this PDF (${(file.size / 1024).toFixed(1)} KB). It may use compressed or unusual structure.`; }
-      catch { status.textContent = 'Could not read this PDF. Try another file.'; }
+      catch { status.textContent = 'Could not read this PDF. Try another file.'; return; }
+      if (toolPanel) recordUse();
     }
   });
+  }
   const form = document.getElementById('contact-form');
   if (form) {
     const params = new URLSearchParams(location.search);
