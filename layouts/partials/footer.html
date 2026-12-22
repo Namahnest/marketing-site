@@ -23,7 +23,7 @@
 <a href="{{ "/docs/getting-started/" | relURL }}">Getting started</a>
 <a href="{{ "/contact/" | relURL }}">Custom projects</a>
 <a href="{{ "/index.xml" | relURL }}">RSS feed</a>
-<a href="{{ "/image-tools/" | relURL }}">Free browser tools</a>
+<a href="{{ if hasPrefix .RelPermalink "/jp/" }}{{ "/jp/tools/" | relURL }}{{ else }}{{ "/tools/" | relURL }}{{ end }}">{{ if hasPrefix .RelPermalink "/jp/" }}無料ツール{{ else }}Free browser tools{{ end }}</a>
 {{ if hasPrefix .RelPermalink "/jp/" }}<a href="{{ strings.TrimPrefix "/jp" .RelPermalink | relURL }}" lang="en">English</a>{{ else }}<a href="{{ printf "/jp%s" .RelPermalink | relURL }}" lang="ja">日本語</a>{{ end }}
 </div>
 </div>

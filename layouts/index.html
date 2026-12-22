@@ -63,7 +63,7 @@
 <section class="shell section">
 <div class="flex flex-wrap items-end justify-between gap-5">
 <div><p class="eyebrow">Also free, right in your browser</p><h2 class="section-title">Everyday tools, no upload needed.</h2><p class="mt-4 max-w-xl text-sm leading-7 muted">Alongside our website kits and guides, use free utilities for images, PDFs, calculations, and developer tasks. Files stay on your device.</p></div>
-<a href="{{ "/image-tools/" | relURL }}" class="btn-secondary">Explore free tools {{ partial "icon.html" (dict "name" "arrow" "class" "!h-4 !w-4") }}</a>
+<a href="{{ "/tools/" | relURL }}" class="btn-secondary">Explore free tools {{ partial "icon.html" (dict "name" "arrow" "class" "!h-4 !w-4") }}</a>
 </div>
 <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ range slice (dict "url" "/pdf-tools/" "name" "PDF tools" "desc" "Check PDF pages or make a PDF from text.") (dict "url" "/image-tools/" "name" "Image tools" "desc" "Resize and convert images on your device.") (dict "url" "/calculators/" "name" "Calculators" "desc" "Get quick percentage and BMI results.") (dict "url" "/developer-tools/" "name" "Developer tools" "desc" "Format JSON and encode URL text.") }}<a class="panel p-5 transition hover:border-indigo-500" href="{{ .url | relURL }}"><h3 class="font-medium">{{ .name }}</h3><p class="mt-2 text-sm leading-6 muted">{{ .desc }}</p></a>{{ end }}</div>
 <h3 class="mt-10 text-xl font-semibold tracking-tight">Browse every tool</h3>

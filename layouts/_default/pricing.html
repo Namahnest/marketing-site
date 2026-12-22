@@ -1,5 +1,54 @@
-{{ define "main" }}<section class="shell section">
-<div class="mx-auto max-w-2xl text-center"><p class="eyebrow justify-center">Straightforward kit pricing</p><h1 class="section-title">{{ .Title }}</h1><p class="mt-5 text-base leading-7 muted">Website kits are one-time purchases. Every utility tool is free to use.</p></div>
-<div class="mt-12 grid gap-6 md:grid-cols-3">{{ range (where .Site.RegularPages "Section" "plans").ByWeight }}<article class="panel flex flex-col p-7"><p class="eyebrow">{{ .Params.categoryLabel }}</p><h2 class="text-xl font-semibold">{{ .Title }}</h2><p class="mt-3 text-sm leading-6 muted">{{ .Description }}</p><p class="mt-7 text-3xl font-semibold" style="color:var(--mint-text)">{{ if eq .Params.price "TBA" }}Coming soon{{ else }}{{ printf "$%s" .Params.price }}<span class="ml-2 text-xs font-normal muted">one-time</span>{{ end }}</p><a class="btn-secondary mt-7" href="{{ .RelPermalink }}">See kit details</a></article>{{ end }}</div>
-<p class="mx-auto mt-10 max-w-2xl text-center text-sm leading-7 muted">No subscriptions or recurring tool fees. The browser tools are free and do not require an account.</p>
-</section>{{ end }}
+{{ define "main" }}
+{{ $jp := hasPrefix .RelPermalink "/jp/" }}
+{{ $pricing := .Site.Params.toolPricing }}
+<section class="shell section">
+  {{ if $jp }}
+  <div class="mx-auto max-w-3xl text-center">
+    <p class="eyebrow justify-center">料金プラン</p>
+    <h1 class="section-title">オンラインツールの料金</h1>
+    <p class="mt-5 text-base leading-7 muted">無料プランはすぐにご利用いただけます。Pro プランの料金を掲載していますが、現在はまだ申し込みやお支払いはできません。</p>
+  </div>
+  {{ else }}
+  <div class="mx-auto max-w-3xl text-center">
+    <p class="eyebrow justify-center">Online utility plans</p>
+    <h1 class="section-title">{{ .Title }}</h1>
+    <p class="mt-5 text-base leading-7 muted">Use every tool free within its daily limit. Pro prices are listed for planning; subscriptions are not available yet.</p>
+  </div>
+  {{ end }}
+
+  <section class="mt-12" aria-labelledby="tool-plans-heading">
+    <h2 id="tool-plans-heading" class="section-title text-center">{{ if $jp }}ツールのプラン{{ else }}Utility tool plans{{ end }}</h2>
+    <div class="mt-7 grid gap-5 md:grid-cols-3">
+      <article class="panel flex flex-col p-6 sm:p-7">
+        <p class="eyebrow">{{ if $jp }}無料{{ else }}Free{{ end }}</p>
+        <h3 class="mt-2 text-xl font-semibold">{{ if $jp }}無料プラン{{ else }}Free plan{{ end }}</h3>
+        <p class="mt-3 text-sm leading-6 muted">{{ if $jp }}すべてのツールの基本機能を、各ツール1日{{ $pricing.dailyUses }}回まで無料で利用できます。{{ else }}Basic functionality for every tool, with up to {{ $pricing.dailyUses }} uses per tool each day.{{ end }}</p>
+        <p class="mt-7 text-3xl font-semibold" style="color:var(--mint-text)">{{ if $jp }}¥0{{ else }}$0{{ end }}</p>
+        <p class="mt-2 text-sm muted">{{ if $jp }}アカウント不要・今すぐ利用可能{{ else }}No account required · available now{{ end }}</p>
+      </article>
+      <article class="panel flex flex-col p-6 sm:p-7">
+        <p class="eyebrow">Pro</p>
+        <h3 class="mt-2 text-xl font-semibold">{{ if $jp }}Pro 月額{{ else }}Pro Monthly{{ end }}</h3>
+        <p class="mt-3 text-sm leading-6 muted">{{ if $jp }}月ごとのプラン。利用上限や機能の詳細は、提供開始前にお知らせします。{{ else }}Monthly plan. Usage limits and included features will be announced before launch.{{ end }}</p>
+        <dl class="mt-7 space-y-3 text-sm"><div class="flex justify-between gap-3"><dt class="muted">{{ if $jp }}米国{{ else }}United States{{ end }}</dt><dd class="font-semibold">{{ $pricing.us.monthly }}<span class="ml-1 text-xs font-normal muted">/ {{ if $jp }}月{{ else }}month{{ end }}</span></dd></div><div class="flex justify-between gap-3"><dt class="muted">{{ if $jp }}日本{{ else }}Japan{{ end }}</dt><dd class="font-semibold">{{ $pricing.jp.monthly }}<span class="ml-1 text-xs font-normal muted">/ {{ if $jp }}月{{ else }}month{{ end }}</span></dd></div></dl>
+        <p class="mt-auto pt-7 text-sm font-medium muted">{{ if $jp }}近日公開予定{{ else }}Coming later · no checkout available{{ end }}</p>
+      </article>
+      <article class="panel flex flex-col p-6 sm:p-7">
+        <p class="eyebrow">Pro</p>
+        <h3 class="mt-2 text-xl font-semibold">{{ if $jp }}Pro 年額{{ else }}Pro Yearly{{ end }}</h3>
+        <p class="mt-3 text-sm leading-6 muted">{{ if $jp }}年ごとのプラン。利用上限や機能の詳細は、提供開始前にお知らせします。{{ else }}Annual plan. Usage limits and included features will be announced before launch.{{ end }}</p>
+        <dl class="mt-7 space-y-3 text-sm"><div class="flex justify-between gap-3"><dt class="muted">{{ if $jp }}米国{{ else }}United States{{ end }}</dt><dd class="font-semibold">{{ $pricing.us.yearly }}<span class="ml-1 text-xs font-normal muted">/ {{ if $jp }}年{{ else }}year{{ end }}</span></dd></div><div class="flex justify-between gap-3"><dt class="muted">{{ if $jp }}日本{{ else }}Japan{{ end }}</dt><dd class="font-semibold">{{ $pricing.jp.yearly }}<span class="ml-1 text-xs font-normal muted">/ {{ if $jp }}年{{ else }}year{{ end }}</span></dd></div></dl>
+        <p class="mt-auto pt-7 text-sm font-medium muted">{{ if $jp }}近日公開予定{{ else }}Coming later · no checkout available{{ end }}</p>
+      </article>
+    </div>
+    <p class="mx-auto mt-7 max-w-3xl text-center text-sm leading-7 muted">{{ if $jp }}Pro プランは準備中です。現在、決済処理や有料機能は有効になっていません。無料プランは引き続きご利用いただけます。{{ else }}Pro plans are being prepared. Payment processing and paid features are not active. The free plan remains available.{{ end }}</p>
+  </section>
+
+  {{ if not $jp }}
+  <section class="mt-20" aria-labelledby="kit-pricing-heading">
+    <div class="mx-auto max-w-2xl text-center"><p class="eyebrow justify-center">Website kits</p><h2 id="kit-pricing-heading" class="section-title">One-time kit pricing</h2><p class="mt-4 text-base leading-7 muted">Website kits are separate one-time purchases.</p></div>
+    <div class="mt-9 grid gap-6 md:grid-cols-3">{{ range (where .Site.RegularPages "Section" "plans").ByWeight }}<article class="panel flex flex-col p-7"><p class="eyebrow">{{ .Params.categoryLabel }}</p><h3 class="text-xl font-semibold">{{ .Title }}</h3><p class="mt-3 text-sm leading-6 muted">{{ .Description }}</p><p class="mt-7 text-3xl font-semibold" style="color:var(--mint-text)">{{ if eq .Params.price "TBA" }}Coming soon{{ else }}{{ printf "$%s" .Params.price }}<span class="ml-2 text-xs font-normal muted">one-time</span>{{ end }}</p><a class="btn-secondary mt-7" href="{{ .RelPermalink }}">See kit details</a></article>{{ end }}</div>
+  </section>
+  {{ end }}
+</section>
+{{ end }}

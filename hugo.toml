@@ -17,6 +17,17 @@ summaryLength = 24
   socialImage = '/images/social-card.png'
   currency = 'USD'
 
+  [params.toolPricing]
+    dailyUses = 20
+
+    [params.toolPricing.us]
+      monthly = '$4.99'
+      yearly = '$29.99'
+
+    [params.toolPricing.jp]
+      monthly = '¥680'
+      yearly = '¥4,080'
+
 [outputs]
   home = ['HTML', 'RSS']
   section = ['HTML', 'RSS']
@@ -48,7 +59,7 @@ summaryLength = 24
   weight = 40
 [[menus.main]]
   name = 'Free tools'
-  url = '/image-tools/'
+  url = '/tools/'
   weight = 50
 [[menus.main]]
   name = '日本語'
