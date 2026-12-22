@@ -1,5 +1,5 @@
 ---
 title: A clear price. A lasting foundation.
-description: One-time website kits and optional monthly support. Choose a foundation that fits your next chapter.
+description: One-time website kit pricing. All browser tools on the site are free to use.
 layout: pricing
 ---

@@ -23,6 +23,8 @@
 <a href="{{ "/docs/getting-started/" | relURL }}">Getting started</a>
 <a href="{{ "/contact/" | relURL }}">Custom projects</a>
 <a href="{{ "/index.xml" | relURL }}">RSS feed</a>
+<a href="{{ "/image-tools/" | relURL }}">Free browser tools</a>
+{{ if hasPrefix .RelPermalink "/jp/" }}<a href="{{ strings.TrimPrefix "/jp" .RelPermalink | relURL }}" lang="en">English</a>{{ else }}<a href="{{ printf "/jp%s" .RelPermalink | relURL }}" lang="ja">日本語</a>{{ end }}
 </div>
 </div>
     <div>

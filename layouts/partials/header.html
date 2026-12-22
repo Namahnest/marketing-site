@@ -2,7 +2,7 @@
   <div class="shell flex h-20 items-center justify-between gap-6">
     <a href="{{ "/" | relURL }}" aria-label="NamahNest home">{{ partial "logo.html" . }}</a>
     <nav class="hidden items-center gap-8 lg:flex" aria-label="Main navigation">
-      {{ range .Site.Menus.main }}<a class="text-sm muted transition hover:text-indigo-400" href="{{ .URL | relURL }}" {{ if eq $.RelPermalink .URL }}aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+      {{ range .Site.Menus.main }}{{ $menuURL := .URL }}{{ $menuName := .Name }}{{ if eq .URL "/jp/" }}{{ if hasPrefix $.RelPermalink "/jp/" }}{{ $menuURL = strings.TrimPrefix "/jp" $.RelPermalink }}{{ $menuName = "English" }}{{ else }}{{ $menuURL = printf "/jp%s" $.RelPermalink }}{{ $menuName = "日本語" }}{{ end }}{{ end }}<a class="text-sm muted transition hover:text-indigo-400" href="{{ $menuURL | relURL }}" {{ if eq $.RelPermalink $menuURL }}aria-current="page"{{ end }}>{{ $menuName }}</a>{{ end }}
     </nav>
     <div class="flex items-center gap-3">
       <button data-theme-toggle class="rounded-lg p-2 muted hover:text-indigo-400" aria-label="Switch to light mode"> <span class="dark:hidden">{{ partial "icon.html" (dict "name" "moon") }}</span>
@@ -15,7 +15,7 @@
     </div>
   </div>
   <nav id="mobile-menu" hidden class="shell border-t py-5 lg:hidden" style="border-color:var(--border)" aria-label="Mobile navigation">
-    {{ range .Site.Menus.main }}<a class="block py-3 text-sm" href="{{ .URL | relURL }}">{{ .Name }}</a>{{ end }}
+    {{ range .Site.Menus.main }}{{ $menuURL := .URL }}{{ $menuName := .Name }}{{ if eq .URL "/jp/" }}{{ if hasPrefix $.RelPermalink "/jp/" }}{{ $menuURL = strings.TrimPrefix "/jp" $.RelPermalink }}{{ $menuName = "English" }}{{ else }}{{ $menuURL = printf "/jp%s" $.RelPermalink }}{{ $menuName = "日本語" }}{{ end }}{{ end }}<a class="block py-3 text-sm" href="{{ $menuURL | relURL }}">{{ $menuName }}</a>{{ end }}
     <a href="{{ "/plans/" | relURL }}" class="btn-primary mt-3 w-full">Find your plan {{ partial "icon.html" (dict "name" "arrow") }}</a>
   </nav>
 </header>

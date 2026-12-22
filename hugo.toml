@@ -7,7 +7,7 @@ summaryLength = 24
 
 [params]
   brand = 'NamahNest'
-  description = 'Thoughtfully crafted Hugo and Tailwind website kits for documentation, startups, and ambitious teams. Own your code. Launch with confidence.'
+  description = 'Thoughtfully crafted Hugo and Tailwind website kits, plus free private browser tools for everyday tasks.'
   author = 'NamahNest Studio'
   email = 'connect@namahnest.com'
   github = ''
@@ -46,3 +46,11 @@ summaryLength = 24
   name = 'Pricing'
   url = '/pricing/'
   weight = 40
+[[menus.main]]
+  name = 'Free tools'
+  url = '/image-tools/'
+  weight = 50
+[[menus.main]]
+  name = '日本語'
+  url = '/jp/'
+  weight = 60
