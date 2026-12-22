@@ -1,0 +1,27 @@
+{{ define "main" }}
+{{ $jp := hasPrefix .RelPermalink "/jp/" }}
+{{ $sections := slice "pdf-tools" "image-tools" "calculators" "developer-tools" }}
+<section class="shell section">
+  <nav aria-label="Breadcrumb" class="mb-8 text-sm muted"><a href="{{ if $jp }}{{ "/jp/" | relURL }}{{ else }}{{ "/" | relURL }}{{ end }}">{{ if $jp }}ホーム{{ else }}Home{{ end }}</a> / <span aria-current="page">{{ .Title }}</span></nav>
+  <p class="eyebrow">{{ if $jp }}無料のブラウザーツール{{ else }}Free online tools{{ end }}</p>
+  <h1 class="section-title">{{ .Title }}</h1>
+  <p class="mt-5 max-w-2xl text-lg leading-8 muted">{{ .Description }}</p>
+  <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    {{ range $section := $sections }}
+      {{ $sectionPath := printf "/%s" $section }}
+      {{ if $jp }}{{ $sectionPath = printf "/jp/%s" $section }}{{ end }}
+      {{ with $.Site.GetPage $sectionPath }}
+        {{ $category := .Title }}
+        {{ range .Pages.ByWeight }}
+          <a href="{{ .RelPermalink }}" class="panel flex flex-col p-6 transition hover:border-indigo-500">
+            <p class="eyebrow">{{ $category }}</p>
+            <h2 class="mt-2 text-lg font-semibold">{{ .Title }}</h2>
+            <p class="mt-3 text-sm leading-6 muted">{{ .Description }}</p>
+            <span class="text-link mt-auto pt-5 text-sm">{{ if $jp }}ツールを開く →{{ else }}Open tool →{{ end }}</span>
+          </a>
+        {{ end }}
+      {{ end }}
+    {{ end }}
+  </div>
+</section>
+{{ end }}

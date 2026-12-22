@@ -1,4 +1,4 @@
-{{ define "main" }}
+﻿{{ define "main" }}
 <section class="hero-glow relative overflow-hidden">
   <div class="shell grid items-center gap-14 pb-16 pt-16 lg:grid-cols-[1fr_1.05fr] lg:gap-12 lg:pb-20 lg:pt-24">
     <div class="reveal">
@@ -27,7 +27,7 @@
 <div class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-mint text-xs font-semibold" style="color:var(--mint-text)">100</div>
 <div>
 <p class="text-[11px] font-medium">Built for performance</p>
-<p class="mt-0.5 text-[9px] muted">Lighthouse target · zero compromises</p>
+<p class="mt-0.5 text-[9px] muted">Lighthouse target Â· zero compromises</p>
 </div>{{ partial "icon.html" (dict "name" "zap" "class" "ml-3 text-emerald-400 !h-4 !w-4") }}</div>
 <span class="absolute -left-2 -top-1 pill !rounded-lg !px-3 !py-2 text-xs shadow-lg">{{ partial "icon.html" (dict "name" "code" "class" "!h-3.5 !w-3.5 text-indigo-400") }} Static. And anything but boring.</span>
 </div>
@@ -59,6 +59,15 @@
 <p class="mt-3 text-sm leading-6 muted">{{ .desc }}</p>
 <span class="text-link mt-6 !text-xs">{{ .label }} {{ partial "icon.html" (dict "name" "arrow" "class" "!h-4 !w-4 transition group-hover:translate-x-1") }}</span>
 </a>{{ end }}</div>
+</section>
+<section class="shell section">
+<div class="flex flex-wrap items-end justify-between gap-5">
+<div><p class="eyebrow">Also free, right in your browser</p><h2 class="section-title">Everyday tools, no upload needed.</h2><p class="mt-4 max-w-xl text-sm leading-7 muted">Alongside our website kits and guides, use free utilities for images, PDFs, calculations, and developer tasks. Files stay on your device.</p></div>
+<a href="{{ "/tools/" | relURL }}" class="btn-secondary">Explore free tools {{ partial "icon.html" (dict "name" "arrow" "class" "!h-4 !w-4") }}</a>
+</div>
+<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ range slice (dict "url" "/pdf-tools/" "name" "PDF tools" "desc" "Check PDF pages or make a PDF from text.") (dict "url" "/image-tools/" "name" "Image tools" "desc" "Resize and convert images on your device.") (dict "url" "/calculators/" "name" "Calculators" "desc" "Get quick percentage and BMI results.") (dict "url" "/developer-tools/" "name" "Developer tools" "desc" "Format JSON and encode URL text.") }}<a class="panel p-5 transition hover:border-indigo-500" href="{{ .url | relURL }}"><h3 class="font-medium">{{ .name }}</h3><p class="mt-2 text-sm leading-6 muted">{{ .desc }}</p></a>{{ end }}</div>
+<h3 class="mt-10 text-xl font-semibold tracking-tight">Browse every tool</h3>
+<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{{ range $section := slice "pdf-tools" "image-tools" "calculators" "developer-tools" }}{{ with $.Site.GetPage (printf "/%s" $section) }}{{ range .Pages.ByTitle }}<a class="panel p-5 transition hover:border-indigo-500" href="{{ .RelPermalink }}"><h4 class="font-medium">{{ .Title }}</h4><p class="mt-2 text-sm leading-6 muted">{{ .Description }}</p><span class="text-link mt-4 !text-xs">Open tool →</span></a>{{ end }}{{ end }}{{ end }}</div>
 </section>
 <section id="why-static" class="border-y" style="border-color:var(--border);background:var(--panel)">
 <div class="shell section grid items-center gap-12 lg:grid-cols-[.85fr_1.15fr]">
@@ -111,9 +120,9 @@
 <h2 class="section-title">Less setup. More momentum.</h2>
 <p class="mt-4 text-xs muted">Illustrative stories showing what's possible with NamahNest.</p>
 </div>
-<div class="grid gap-5 md:grid-cols-3">{{ range slice (dict "quote" "We went from an empty repo to polished product docs in an afternoon. The hard decisions were already made for us." "name" "Alex Morgan" "role" "Founder, Orbit · Example story" "initials" "AM" "color" "bg-indigo-500/15 text-indigo-300") (dict "quote" "Finally, a landing page that feels as considered as our product. Fast, easy to customize, and no monthly subscription." "name" "Sarah Chen" "role" "Co-founder, Layers · Example story" "initials" "SC" "color" "bg-emerald-500/15 text-emerald-300") (dict "quote" "Clean code, great documentation, and a deployment that just works. Exactly the foundation our team was looking for." "name" "James Wilson" "role" "Engineering lead, North · Example story" "initials" "JW" "color" "bg-amber-500/15 text-amber-300") }}<figure class="panel p-7">
+<div class="grid gap-5 md:grid-cols-3">{{ range slice (dict "quote" "We went from an empty repo to polished product docs in an afternoon. The hard decisions were already made for us." "name" "Alex Morgan" "role" "Founder, Orbit Â· Example story" "initials" "AM" "color" "bg-indigo-500/15 text-indigo-300") (dict "quote" "Finally, a landing page that feels as considered as our product. Fast, easy to customize, and no monthly subscription." "name" "Sarah Chen" "role" "Co-founder, Layers Â· Example story" "initials" "SC" "color" "bg-emerald-500/15 text-emerald-300") (dict "quote" "Clean code, great documentation, and a deployment that just works. Exactly the foundation our team was looking for." "name" "James Wilson" "role" "Engineering lead, North Â· Example story" "initials" "JW" "color" "bg-amber-500/15 text-amber-300") }}<figure class="panel p-7">
 <div class="mb-4 flex gap-1 text-mint" role="img" aria-label="Illustrative five-star rating">{{ range seq 5 }}{{ partial "icon.html" (dict "name" "star" "class" "!h-3 !w-3") }}{{ end }}</div>
-<blockquote class="text-sm leading-7">“{{ .quote }}”</blockquote>
+<blockquote class="text-sm leading-7">â€œ{{ .quote }}â€</blockquote>
 <figcaption class="mt-6 flex items-center gap-3">
 <span class="flex h-9 w-9 items-center justify-center rounded-full text-[10px] font-medium {{ .color }}">{{ .initials }}</span>
 <div>
@@ -130,7 +139,7 @@
 <p class="mt-5 text-sm leading-6 muted">Have something else on your mind?</p>
 <a href="{{ "/contact/" | relURL }}" class="text-link mt-3" style="color:var(--mint-text)">Let's talk {{ partial "icon.html" (dict "name" "arrow" "class" "!h-4 !w-4") }}</a>
 </div>
-<div>{{ range slice (dict "q" "What do I get when I buy a plan?" "a" "You get the complete Hugo and Tailwind source code, a deployment guide, sample content, and one year of updates. You can customize every part of your site and host it wherever you choose.") (dict "q" "Where can I host my website?" "a" "Deploy to Cloudflare Pages, Vercel, Netlify, AWS, or any host that serves static files. Our documentation includes step-by-step guides. Provider free tiers and limits vary.") (dict "q" "Do I need to know how to code?" "a" "Basic familiarity with Markdown and a terminal helps. Content lives in simple Markdown files. Our guides walk you through setup; custom setup services are available if you prefer hands-on help.") (dict "q" "Is this a subscription?" "a" "Website kits are a one-time purchase. Optional monthly support is available separately. Your code and deployed site remain yours even if you stop support.") (dict "q" "Can I use it for a client project?" "a" "Yes. The MIT-licensed source code can be used for unlimited personal and client websites. You can modify and redistribute it, including commercially, while preserving the supplied copyright and license notices. Fonts and icons retain their respective open-source licenses.") }}<details>
+<div>{{ range slice (dict "q" "What do I get when I buy a plan?" "a" "You get the complete Hugo and Tailwind source code, a deployment guide, sample content, and one year of updates. You can customize every part of your site and host it wherever you choose.") (dict "q" "Where can I host my website?" "a" "Deploy to Cloudflare Pages, Vercel, Netlify, AWS, or any host that serves static files. Our documentation includes step-by-step guides. Provider free tiers and limits vary.") (dict "q" "Do I need to know how to code?" "a" "Basic familiarity with Markdown and a terminal helps. Content lives in simple Markdown files. Our guides walk you through setup; custom setup services are available if you prefer hands-on help.") (dict "q" "Are the browser tools free?" "a" "Yes. Every browser utility is free to use, and you do not need an account. Files selected for image and PDF tools are processed in your browser.") (dict "q" "Can I use it for a client project?" "a" "Yes. The MIT-licensed source code can be used for unlimited personal and client websites. You can modify and redistribute it, including commercially, while preserving the supplied copyright and license notices. Fonts and icons retain their respective open-source licenses.") }}<details>
 <summary>{{ .q }}<span class="faq-plus transition">{{ partial "icon.html" (dict "name" "plus" "class" "!h-4 !w-4 muted") }}</span>
 </summary>
 <p class="max-w-xl pb-6 text-sm leading-7 muted">{{ .a }}</p>
@@ -149,3 +158,4 @@
 </div>
 </section>
 {{ end }}
+

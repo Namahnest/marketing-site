@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
   'use strict';
   const root = document.documentElement;
   const themeButton = document.querySelector('[data-theme-toggle]');
@@ -52,38 +52,111 @@
     document.querySelectorAll('[data-gallery]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
     document.querySelectorAll('[data-gallery-panel]').forEach(panel => panel.hidden = panel.dataset.galleryPanel !== button.dataset.gallery);
   }));
-  document.querySelectorAll('[data-billing]').forEach(button => button.addEventListener('click', () => {
-    const monthly = button.dataset.billing === 'monthly';
-    document.querySelectorAll('[data-billing]').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
-    document.querySelectorAll('[data-once-price]').forEach(price => {
-      const value = monthly ? price.dataset.monthlyPrice : price.dataset.oncePrice;
-      price.textContent = value === 'Custom' ? value : `$${value}`;
-      price.nextElementSibling.textContent = value === 'Custom' ? "let's talk" : monthly ? '/ month' : 'one-time';
-    });
-    document.querySelector('[data-billing-note]').textContent = monthly ? 'Optional ongoing support. A one-time kit purchase is required.' : 'One-time purchase. Optional support sold separately.';
-    document.querySelectorAll('[data-once-price]').forEach(price => {
-      if (price.dataset.oncePrice === 'Custom') return;
-      const card = price.closest('article');
-      const link = card.querySelector('a');
-      const url = new URL(link.href);
-      if (monthly) url.searchParams.set('support', 'yes'); else url.searchParams.delete('support');
-      link.href = url.href;
-    });
+  const toolPanel = document.querySelector('[data-tool-id][data-tool-daily-limit]');
+  if (toolPanel) {
+    const toolId = toolPanel.dataset.toolId;
+    const dailyLimit = Number(toolPanel.dataset.toolDailyLimit) || 20;
+    const usageMessage = toolPanel.querySelector('[data-tool-usage]');
+    const japanese = location.pathname.startsWith('/jp/');
+    const today = () => {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    };
+    const storageKey = `namahnest-tool-usage:${toolId}`;
+    const readUses = () => {
+      try {
+        const record = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        return record?.date === today() && Number.isInteger(record.uses) ? Math.max(0, record.uses) : 0;
+      } catch { return 0; }
+    };
+    const updateUsage = () => {
+      const uses = readUses();
+      const left = Math.max(0, dailyLimit - uses);
+      usageMessage.textContent = japanese
+        ? `このツールは1日${dailyLimit}回まで無料で利用できます。残り${left}回です。利用回数はこのブラウザーに保存され、毎日リセットされます。`
+        : `Free daily limit: ${dailyLimit} uses. ${left} ${left === 1 ? 'use' : 'uses'} remaining. Usage is stored in this browser and resets daily.`;
+      const blocked = left === 0;
+      toolPanel.querySelectorAll('[data-action], #tool-file').forEach(control => { control.disabled = blocked; });
+      if (blocked) usageMessage.textContent += japanese ? ' 本日の利用上限に達しました。' : ' You have reached today’s limit.';
+      return !blocked;
+    };
+    const recordUse = () => {
+      try {
+        const record = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const uses = record?.date === today() && Number.isInteger(record.uses) ? record.uses : 0;
+        localStorage.setItem(storageKey, JSON.stringify({ date: today(), uses: Math.min(dailyLimit, uses + 1) }));
+      } catch { /* Storage may be disabled; the tool remains available. */ }
+      updateUsage();
+    };
+    updateUsage();
+    document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+      if (!updateUsage()) button.disabled = true;
+    }, { capture: true }));
+  document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', async () => {
+    const action = button.dataset.action;
+    const status = document.querySelector('[data-tool-status]');
+    const text = document.getElementById('tool-text');
+    const fileInput = document.getElementById('tool-file');
+    const download = (blob, name) => { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = name; link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 1000); };
+    if (toolPanel && !updateUsage()) return;
+    try {
+      if (action === 'percentage' || action === 'bmi') {
+        const inputA = document.getElementById('calc-a'), inputB = document.getElementById('calc-b');
+        if (!inputA.value.trim() || !inputB.value.trim()) throw new Error('Enter numbers in both fields.');
+        const a = Number(inputA.value), b = Number(inputB.value);
+        if (action === 'bmi' && (!(a > 0) || !(b > 0))) throw new Error('Enter positive numbers in both fields.');
+        if (action === 'percentage' && (!Number.isFinite(a) || !Number.isFinite(b))) throw new Error('Enter numbers in both fields.');
+        status.textContent = action === 'percentage' ? `${a}% of ${b} is ${Number((a * b / 100).toFixed(4))}.` : `Your BMI is ${(a / ((b / 100) ** 2)).toFixed(1)}.`;
+      } else if (action === 'json-format' || action === 'json-minify') {
+        const value = JSON.parse(text.value);
+        text.value = JSON.stringify(value, null, action === 'json-format' ? 2 : 0);
+        status.textContent = location.pathname.startsWith('/jp/') ? 'JSON の形式は正しいです。' : 'Valid JSON.';
+      } else if (action === 'encode' || action === 'decode') {
+        const value = action === 'encode' ? encodeURIComponent(text.value) : decodeURIComponent(text.value);
+        text.value = value;
+        status.textContent = location.pathname.startsWith('/jp/') ? '変換結果をテキスト欄に表示しました。' : 'Done. The result is in the text box.';
+      } else if (action === 'print-pdf') {
+        if (!text.value.trim()) throw new Error('Enter some text first.');
+        const popup = window.open('', '_blank');
+        if (!popup) throw new Error('Allow pop-ups to open the print dialog.');
+        popup.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Document</title><style>body{font:16px/1.6 system-ui;max-width:760px;margin:48px auto;white-space:pre-wrap}@media print{body{margin:0}}</style></head><body></body></html>`);
+        popup.document.title = document.getElementById('tool-title')?.value.trim() || 'My document';
+        popup.document.body.textContent = text.value; popup.document.close(); popup.focus(); popup.print();
+      } else if (action === 'resize' || action === 'convert') {
+        const file = fileInput.files[0]; if (!file) throw new Error('Choose an image first.');
+        const image = await createImageBitmap(file);
+        const width = action === 'resize' ? Math.round(Number(document.getElementById('tool-width').value)) : image.width;
+        if (!(width > 0) || width > 12000) throw new Error('Enter a width between 1 and 12,000 pixels.');
+        const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = Math.max(1, Math.round(image.height * width / image.width));
+        const mime = document.getElementById('tool-format').value;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('Your browser could not create the converted image.');
+        if (mime === 'image/jpeg') { context.fillStyle = '#fff'; context.fillRect(0, 0, canvas.width, canvas.height); }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height); image.close?.();
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, 0.92));
+        if (!blob) throw new Error('This image could not be converted to that format.');
+        if (blob.type && blob.type !== mime) throw new Error('This browser does not support the selected output format.');
+        download(blob, `${file.name.replace(/\.[^.]+$/, '')}.${mime === 'image/jpeg' ? 'jpg' : mime.split('/')[1]}`);
+        status.textContent = `Done. Downloaded ${canvas.width} Ã— ${canvas.height} image.`;
+      }
+      if (toolPanel) recordUse();
+    } catch (error) { if (status) status.textContent = error instanceof SyntaxError ? 'That JSON is not valid. Check the syntax and try again.' : error.message || 'Could not complete this action.'; }
   }));
-  const support = document.querySelector('[data-support-toggle]');
-  support?.addEventListener('change', () => {
-    document.querySelector('[data-total]').textContent = `$${support.dataset.price} one-time${support.checked ? ` + $${support.dataset.support}/month support` : ' · no subscription'}`;
-    const link = document.querySelector('[data-buy-link]');
-    const url = new URL(link.href);
-    if (support.checked) url.searchParams.set('support', 'yes'); else url.searchParams.delete('support');
-    link.href = url.href;
+  document.getElementById('tool-file')?.addEventListener('change', async event => {
+    if (event.target.accept.includes('application/pdf')) {
+      const file = event.target.files[0], status = document.querySelector('[data-tool-status]'); if (!file) return;
+      if (toolPanel && !updateUsage()) return;
+      try { const bytes = new Uint8Array(await file.arrayBuffer()); const raw = new TextDecoder('latin1').decode(bytes); const count = [...raw.matchAll(/\/Type\s*\/Page\b/g)].length; status.textContent = count ? `Estimated page count: ${count}. PDF file size: ${(file.size / 1024).toFixed(1)} KB.` : `Could not detect page objects in this PDF (${(file.size / 1024).toFixed(1)} KB). It may use compressed or unusual structure.`; }
+      catch { status.textContent = 'Could not read this PDF. Try another file.'; return; }
+      if (toolPanel) recordUse();
+    }
   });
+  }
   const form = document.getElementById('contact-form');
   if (form) {
     const params = new URLSearchParams(location.search);
     const interest = document.getElementById('interest');
     if ([...interest.options].some(option => option.value === params.get('plan'))) interest.value = params.get('plan');
-    if (params.get('support') === 'yes') document.getElementById('message').value = 'I would like to purchase this kit with the optional monthly support add-on.';
     if (form.hasAttribute('data-web3forms')) {
       let submitting = false;
       form.addEventListener('submit', async e => {
@@ -98,9 +171,9 @@
         data.subject = `NamahNest enquiry: ${data.interest}`;
         submitting = true;
         button.disabled = true;
-        button.textContent = 'Sending…';
+        button.textContent = 'Sendingâ€¦';
         form.setAttribute('aria-busy', 'true');
-        status.textContent = 'Sending your message…';
+        status.textContent = 'Sending your messageâ€¦';
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
@@ -145,3 +218,4 @@
     document.querySelector('[data-newsletter-status]').textContent = 'Send the signup request from your email app to subscribe.';
   });
 })();
+
